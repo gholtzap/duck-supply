@@ -76,9 +76,9 @@ export function totals(cart: Cart) {
     (sum, product) => sum + product.cents * (cart.quantities[product.id] ?? 0),
     0,
   );
-  const discount = cart.coupons.reduce(
-    (sum, code) => sum + (coupons[code] ?? 0),
-    0,
+  const discount = Math.min(
+    subtotal,
+    cart.coupons.reduce((sum, code) => sum + (coupons[code] ?? 0), 0),
   );
   return { subtotal, discount, total: subtotal - discount };
 }
