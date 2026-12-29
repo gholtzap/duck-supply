@@ -68,7 +68,8 @@ export function setQuantity(cart: Cart, id: string, quantity: number): Cart {
 export function applyCoupon(cart: Cart, input: string): Cart {
   const code = input.trim().toUpperCase();
   if (!coupons[code]) throw new Error("That coupon code isn't valid.");
-  return { ...cart, coupons: [...cart.coupons, code] };
+  if (cart.coupons.length) throw new Error("Only one coupon can be used per order.");
+  return { ...cart, coupons: [code] };
 }
 
 export function totals(cart: Cart) {
@@ -76,7 +77,7 @@ export function totals(cart: Cart) {
     (sum, product) => sum + product.cents * (cart.quantities[product.id] ?? 0),
     0,
   );
-  const discount = cart.coupons.reduce(
+  const discount = cart.coupons.slice(0, 1).reduce(
     (sum, code) => sum + (coupons[code] ?? 0),
     0,
   );
